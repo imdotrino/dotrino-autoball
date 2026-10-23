@@ -43,6 +43,19 @@ Cliente (Linux; `Build.Windows` para Windows):
 Controles: W/S acelerar, A/D girar, Espacio saltar (otra vez en el aire = esquivar), Shift o clic
 turbo, C cambia la cámara.
 
+## Servidor en AWS (Spot, se destruye solo)
+
+```bash
+git tag v0.1.0 && git push origin v0.1.0     # CI compila y sube el binario a la release
+dotrino-env run --ns aws-admin --vault dotrino -- env -u AWS_PROFILE deploy/aws.sh up
+./build/linux/autoball.x86_64 --server <ip>:7777
+deploy/aws.sh status | logs | down            # (con el mismo dotrino-env delante)
+```
+
+Instancia `t4g.small` Spot en us-east-1 con UDP 7777 abierto. Baja el binario de la release y
+comprueba su SHA-256. Se apaga, y al apagarse AWS la borra, cuando el servidor lleva 30 min sin
+jugadores (`IDLE_EXIT`), a las 4 h pase lo que pase (`MAX_MINUTES`) o si falla el arranque.
+
 ## Qué falta
 
 - Identidad Dotrino: login en un matchmaker con reto firmado y ticket de partida para el servidor.

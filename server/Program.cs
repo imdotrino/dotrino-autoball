@@ -9,8 +9,10 @@ using Autoball.Sim;
 // Servidor autoritativo de una partida 1 contra 1. Corre la simulación a 60 ticks por segundo
 // y manda una foto del estado a cada jugador en cada tick.
 //
-//   autoball-server [--port 7777] [--lag ms] [--jitter ms] [--loss pct]
+//   autoball-server [--port 7777] [--idle-exit s] [--lag ms] [--jitter ms] [--loss pct]
 //
+// --idle-exit: sale (código 0) tras s segundos sin jugadores. En la nube, quien lo lanza apaga la
+// máquina cuando el proceso termina.
 // --lag/--jitter/--loss simulan una red mala (por sentido), para probar la predicción en local.
 
 var opts = Options.Parse(args);
@@ -21,6 +23,7 @@ server.Run();
 sealed class Options
 {
     public int Port = 7777;
+    public int IdleExitSec;
     public int LagMs;
     public int JitterMs;
     public double LossPct;
@@ -34,6 +37,7 @@ sealed class Options
             switch (args[i])
             {
                 case "--port": o.Port = int.Parse(next()); break;
+                case "--idle-exit": o.IdleExitSec = int.Parse(next()); break;
                 case "--lag": o.LagMs = int.Parse(next()); break;
                 case "--jitter": o.JitterMs = int.Parse(next()); break;
                 case "--loss": o.LossPct = double.Parse(next(), System.Globalization.CultureInfo.InvariantCulture); break;
@@ -104,8 +108,11 @@ sealed class MatchServer
 
     public void Run()
     {
-        Console.WriteLine($"autoball-server protocol {Protocol.Version} listening on udp/{_opts.Port} " +
-                          $"(lag {_opts.LagMs} ms, jitter {_opts.JitterMs} ms, loss {_opts.LossPct}%)");
+        string version = typeof(MatchServer).Assembly.GetName().Version?.ToString(3);
+        Console.WriteLine($"autoball-server {version} protocol {Protocol.Version} listening on udp/{_opts.Port} " +
+                          $"(idle exit {(_opts.IdleExitSec > 0 ? _opts.IdleExitSec + " s" : "off")}, " +
+                          $"lag {_opts.LagMs} ms, jitter {_opts.JitterMs} ms, loss {_opts.LossPct}%)");
+        double lastActiveMs = NowMs;
         double nextTick = NowMs;
         double nextReport = NowMs + 5000;
         while (_running)
@@ -117,6 +124,13 @@ sealed class MatchServer
 
             Tick();
             if (NowMs >= nextReport) { Report(); nextReport += 5000; }
+
+            if (Array.Exists(_players, p => p != null)) lastActiveMs = NowMs;
+            else if (_opts.IdleExitSec > 0 && NowMs - lastActiveMs > _opts.IdleExitSec * 1000.0)
+            {
+                Console.WriteLine($"no players for {_opts.IdleExitSec} s, exiting");
+                break;
+            }
         }
         Console.WriteLine("autoball-server stopped");
     }
