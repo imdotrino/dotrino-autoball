@@ -1,0 +1,7 @@
+{
+  "name": "Autoball.Editor",
+  "rootNamespace": "Autoball.Client",
+  "references": ["Autoball.Client"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": []
+}

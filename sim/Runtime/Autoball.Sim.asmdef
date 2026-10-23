@@ -1,0 +1,9 @@
+{
+  "name": "Autoball.Sim",
+  "rootNamespace": "Autoball.Sim",
+  "references": [],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "noEngineReferences": true
+}

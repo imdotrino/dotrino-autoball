@@ -1,0 +1,8 @@
+<Project>
+  <!-- Las salidas de dotnet van fuera de sim/: Unity importa todo lo que hay en la carpeta del paquete. -->
+  <PropertyGroup>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+</Project>

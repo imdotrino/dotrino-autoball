@@ -1,0 +1,12 @@
+.claude/
+artifacts/
+build/
+unity/Library/
+unity/Temp/
+unity/Logs/
+unity/obj/
+unity/UserSettings/
+unity/*.csproj
+unity/*.sln
+unity/*.slnx
+.vscode/

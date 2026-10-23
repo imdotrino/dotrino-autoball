@@ -1,0 +1,7 @@
+{
+  "name": "Autoball.Client",
+  "rootNamespace": "Autoball.Client",
+  "references": ["Autoball.Sim"],
+  "includePlatforms": [],
+  "excludePlatforms": []
+}

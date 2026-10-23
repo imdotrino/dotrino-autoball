@@ -1,0 +1,7 @@
+{
+  "name": "com.dotrino.autoball.sim",
+  "version": "0.1.0",
+  "displayName": "Autoball Sim",
+  "description": "Shared deterministic simulation and wire protocol for the client and the dedicated server.",
+  "unity": "6000.0"
+}
