@@ -1,0 +1,6 @@
+{
+  "release": {
+    "check": "{ command -v dotnet >/dev/null && dotnet --list-sdks | grep -q '^9\\.' || { curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 9.0; }; } && export PATH=$HOME/.dotnet:$PATH DOTNET_CLI_TELEMETRY_OPTOUT=1 && dotnet run --project tests -c Release",
+    "build": "export PATH=$HOME/.dotnet:$PATH DOTNET_CLI_TELEMETRY_OPTOUT=1 && v=$(grep -oP '(?<=<Version>)[^<]+' server/Autoball.Server.csproj) && { [ \"$v\" = \"$VERSION\" ] || { echo \"tag $TAG != csproj $v\"; exit 1; }; } && mkdir -p dist && for rid in linux-arm64 linux-x64; do dotnet publish server -c Release -r $rid --self-contained -p:PublishSingleFile=true -o out/$rid && tar -C out/$rid -czf dist/autoball-server-$VERSION-$rid.tar.gz autoball-server; done && (cd dist && sha256sum *.tar.gz > autoball-server-$VERSION.sha256)"
+  }
+}

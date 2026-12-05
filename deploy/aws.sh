@@ -21,6 +21,8 @@ PORT=7777
 TAG=autoball
 SG_NAME=autoball-server
 REPO=imdotrino/dotrino-autoball
+# Las releases las compila y firma la forja (dotrino-forge, dotrino.json) y las deja en el espejo.
+RELEASES=https://dotrino-deps.s3.amazonaws.com/releases/$REPO
 
 aws() { command aws --region "$REGION" "$@"; }
 die() { echo "error: $*" >&2; exit 1; }
@@ -50,7 +52,7 @@ shutdown -h +$MAX_MINUTES "autoball: max lifetime reached"
 
 ARCH=linux-\$(uname -m | sed 's/aarch64/arm64/;s/x86_64/x64/')
 NAME=autoball-server-$v-\$ARCH.tar.gz
-BASE=https://github.com/$REPO/releases/download/v$v
+BASE=$RELEASES/v$v
 mkdir -p /opt/autoball && cd /opt/autoball
 curl -fsSL --retry 5 -o "\$NAME" "\$BASE/\$NAME"
 curl -fsSL --retry 5 -o sums "\$BASE/autoball-server-$v.sha256"
@@ -81,8 +83,8 @@ cmd_up() {
   if [ -z "$v" ]; then
     v=$(grep -oP '(?<=<Version>)[^<]+' "$(dirname "$0")/../server/Autoball.Server.csproj")
   fi
-  curl -fsI "https://github.com/$REPO/releases/download/v$v/autoball-server-$v.sha256" >/dev/null \
-    || die "release v$v not found on GitHub (tag it first)"
+  curl -fsI "$RELEASES/v$v/autoball-server-$v.sha256" >/dev/null \
+    || die "release v$v not found in the mirror (tag it first: the forge builds it)"
 
   local arch=arm64
   case "$TYPE" in t4g.*|c7g.*|c8g.*|m7g.*) arch=arm64 ;; *) arch=x86_64 ;; esac
